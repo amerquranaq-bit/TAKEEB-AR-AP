@@ -416,7 +416,7 @@ function grp(e){ return e.st==="out"?0:e.st==="pre"?1:2; }
 function renderList(A){
   var q=state.q.trim(), w=W();
   var L=A.filter(function(e){ return (!q||e.a.name.indexOf(q)>-1||e.a.codes.some(function(c){return c.indexOf(q)>-1;})) && (state.f==="all"||e.st===state.f) && (!state.age||e.ag[state.age]>0.5); });
-  L.sort(function(x,y){ var g=grp(x)-grp(y); if(g) return g; if(x.st==="out") return y.bal-x.bal; if(x.st==="pre") return x.bal-y.bal; return x.a.name.localeCompare(y.a.name,"ar"); });
+  L.sort(function(x,y){ return (y.bal-x.bal)||x.a.name.localeCompare(y.a.name,"ar"); });
   document.getElementById("count").textContent="عرض "+L.length+" من "+A.length;
   document.getElementById("empty").hidden=L.length>0;
   document.getElementById("list").innerHTML=L.map(function(e,i){
