@@ -111,6 +111,8 @@ button:focus-visible, input:focus-visible, select:focus-visible, .row:focus-visi
 .name { font-size: 14px; font-weight: 600; overflow-wrap: anywhere; }
 
 .code { font-size: 11px; color: var(--text-faint); margin-top: 1px; }
+.lastpay { font-size: 11.5px; color: var(--text-dim); margin-top: 2px; }
+.lastpay b { color: var(--text); font-weight: 600; }
 
 .aging { width: 150px; flex-shrink: 0; display: none; }
 
@@ -389,7 +391,8 @@ function eff(a){
   opn.forEach(function(o){put(o[0],o[1]);}); adv.forEach(function(o){put(o[0],-o[1]);});
   var dr=0,cr=0,inv=0,pay=0; L.forEach(function(l){ dr+=l.dr; cr+=l.cr; if(l.c==="فاتورة مبيعات"||l.c==="فاتورة مشتريات"||l.c==="فاتورة مصروف / خدمة") inv+=a.side==="AR"?l.dr:l.cr; if(l.c==="مرتجع مبيعات"||l.c==="مرتجع مشتريات") inv-=a.side==="AR"?l.cr:l.dr; if(l.c==="تحصيلات"||l.c==="دفعات"||l.c==="تصفية رصيد") pay+=a.side==="AR"?l.cr:l.dr; });
   var oldest=(!settled&&bal>0&&opn.length)?opn[0][0]:null, oldDays=oldest?Math.round((R-new Date(oldest+"T00:00:00"))/864e5):0;
-  return {a:a, L:L, bal:bal, settled:settled, ag:ag, dr:dr, cr:cr, inv:inv, pay:pay, oldest:oldest, oldDays:oldDays, last:L.length?L[L.length-1].d:null,
+  var lp=null; for(var q=L.length-1;q>=0;q--){ var x=L[q]; if((a.side==="AR"&&x.c==="تحصيلات"&&x.cr>0)||(a.side==="AP"&&x.c==="دفعات"&&x.dr>0)){ lp={d:x.d,amt:a.side==="AR"?x.cr:x.dr,ch:x.ch}; break; } }
+  return {a:a, L:L, bal:bal, settled:settled, ag:ag, dr:dr, cr:cr, inv:inv, pay:pay, oldest:oldest, oldDays:oldDays, lp:lp, last:L.length?L[L.length-1].d:null,
     st: settled?"ok":(bal>0?"out":"pre")};
 }
 function accounts(){ return DATA.filter(function(a){return a.side===state.side;}).map(eff); }
@@ -427,7 +430,7 @@ function renderList(A){
     var col=e.st==="ok"?"var(--green)":e.st==="out"?"var(--text)":"var(--purple)";
     var lb=e.st==="ok"?"مسدد":e.st==="out"?w.due:"مقدم";
     var open=!!state.open[e.a.id];
-    return '<div class="card'+(open?' open':'')+'" data-id="'+e.a.id+'"><div class="row" role="button" tabindex="0" aria-expanded="'+open+'" data-id="'+e.a.id+'"><div class="idx">'+(i+1)+'</div><div class="info"><div class="name">'+esc(e.a.name)+' '+b+'</div><div class="code"><span class="n">'+e.a.codes.join(" + ")+'</span> · '+e.L.length+' حركة'+(e.last?' · آخر حركة <span class="n">'+dmy(e.last)+'</span>':'')+(e.oldest?' · <span class="'+(e.oldDays>90?'oldest':'')+'">أقدم فاتورة مفتوحة منذ <span class="n">'+e.oldDays+'</span> يوم</span>':'')+'</div></div>'+bar+'<div class="amt"><div class="v" style="color:'+col+'">'+N(Math.abs(e.bal))+'</div><div class="lbl2">'+lb+'</div></div><div class="chev">◀</div></div>'+(open?'<div class="statement">'+panel(e)+'</div>':'')+'</div>';
+    return '<div class="card'+(open?' open':'')+'" data-id="'+e.a.id+'"><div class="row" role="button" tabindex="0" aria-expanded="'+open+'" data-id="'+e.a.id+'"><div class="idx">'+(i+1)+'</div><div class="info"><div class="name">'+esc(e.a.name)+' '+b+'</div><div class="code"><span class="n">'+e.a.codes.join(" + ")+'</span> · '+e.L.length+' حركة'+(e.last?' · آخر حركة <span class="n">'+dmy(e.last)+'</span>':'')+(e.oldest?' · <span class="'+(e.oldDays>90?'oldest':'')+'">أقدم فاتورة مفتوحة منذ <span class="n">'+e.oldDays+'</span> يوم</span>':'')+'<div class="lastpay">'+(e.lp?'آخر '+(e.a.side==="AR"?'تحصيل':'دفعة')+': <span class="n">'+dmy(e.lp.d)+'</span> · <b class="n">'+N(e.lp.amt)+'</b> ر.س'+(e.lp.ch?' · '+esc(e.lp.ch.replace('نقدي - ','نقدي – ')):''):'لا توجد '+(e.a.side==="AR"?'تحصيلات':'دفعات')+' مسجلة')+'</div>'+'</div></div>'+bar+'<div class="amt"><div class="v" style="color:'+col+'">'+N(Math.abs(e.bal))+'</div><div class="lbl2">'+lb+'</div></div><div class="chev">◀</div></div>'+(open?'<div class="statement">'+panel(e)+'</div>':'')+'</div>';
   }).join("");
   document.querySelectorAll(".row").forEach(function(r){
     var tog=function(){ var id=r.dataset.id; state.open[id]=!state.open[id]; render(); };
