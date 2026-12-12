@@ -500,8 +500,7 @@ function pdfPages(e,per){
     var intro= pi===0 ? '<div class="sh-to"><div><div class="who">السادة</div><div class="nm">'+esc(e.a.name)+'</div><div class="who">رقم الحساب <span class="n">'+e.a.codes[0]+'</span></div></div><div class="sh-sub" style="text-align:left;line-height:1.9">الفترة من <b class="n">'+dmy(V.from)+'</b> إلى <b class="n">'+dmy(ASOF)+'</b><br>تاريخ الكشف <b class="n">'+dmy(ASOF)+'</b></div></div>'+
       '<div class="sh-sum"><div><span>'+"الرصيد الافتتاحي"+'</span><b>'+N(V.ob,1)+'</b></div><div><span>إجمالي المدين</span><b>'+N(V.dr,1)+'</b></div><div><span>إجمالي الدائن</span><b>'+N(V.cr,1)+'</b></div><div class="hl"><span>الرصيد المستحق</span><b>'+(e.settled?'<span style="color:#1e8a5f">✓ مسدد بالكامل</span>':N(Math.abs(e.bal),1)+' ر.س')+'</b></div></div>'
       : '<div class="sh-sub" style="margin-bottom:8px">'+esc(e.a.name)+' · تابع</div>';
-    var tail= isL ? (
-      '<div class="sh-note">نرجو مطابقة الكشف مع سجلاتكم وإفادتنا بالمصادقة على الرصيد أو بأي ملاحظات خلال 15 يوماً من تاريخه، وبعدها يعتبر الرصيد صحيحاً.</div><div class="sh-sig"><div>الإدارة المالية — شركة التكعيب المعماري</div><div>مصادقة '+(state.side==="AR"?"العميل":"المورد")+': الاسم / التوقيع / الختم</div></div>') : '';
+    var tail='';
     return '<div class="sheet">'+head+intro+'<table><thead><tr><th>التاريخ</th><th>المرجع</th><th>البيان</th><th class="num">مدين</th><th class="num">دائن</th><th class="num">الرصيد</th></tr></thead><tbody>'+body+'</tbody></table>'+tail+'<div class="grow"></div><div class="sh-pg">شركة التكعيب المعماري — الأرقام بالريال السعودي · صفحة <span class="n">'+(pi+1)+'</span> من <span class="n">'+n+'</span></div></div>';
   });
 }
